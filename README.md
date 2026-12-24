@@ -9,7 +9,8 @@ namespace viewer
 fn look(window: u64) needs { filedrop.DropSys, std.sys.Stdio } {
     if filedrop.take(window) is .Some(drop) {
         for path in drop.paths {
-            std.io.println("$path at ${drop.x}, ${drop.y}")
+            let line = "$path at ${drop.x}, ${drop.y}\n"
+            try { std.sys.Stdio.write_out(std.bytes.of_str(line))? } catch { _ => {} }
         }
     }
 }
