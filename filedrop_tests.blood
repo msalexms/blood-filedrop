@@ -32,11 +32,13 @@ extern service TestSys {
 
 /// A hidden window that is never shown.
 fn window() -> u64 needs { TestSys } {
+    if std.os.target() != .Windows { return 0 }
     TestSys.create(0, std.sys.utf8_to_utf16_nul("STATIC"), 0, 0, 0, 0, 100, 100, 0, 0, 0, 0)
 }
 
 /// Drops `paths` on `to`, as the Explorer does.
 fn drop_on(to: u64, paths: Vec<str>, x: i32, y: i32) needs { TestSys } {
+    if std.os.target() != .Windows { return }
     let units: Vec<u16> = []
     for path in paths {
         for u in std.sys.utf8_to_utf16_nul(path) {
