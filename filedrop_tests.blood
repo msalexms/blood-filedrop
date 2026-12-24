@@ -1,0 +1,102 @@
+namespace filedrop
+
+/// `DROPFILES`, whose list of paths follows it.
+@derive(Copy)
+@repr(C)
+struct DropHeader {
+    offset: u32
+    x: i32
+    y: i32
+    outside: i32
+    wide: i32
+}
+
+extern service TestSys {
+    @target(os = "windows")
+    fn create(ex: u32, @ptr class: [u16], title: u64, style: u32, x: i32, y: i32, w: i32, h: i32, parent: u64, menu: u64, module: u64, data: u64) -> u64 = "CreateWindowExW";
+    @target(os = "windows")
+    fn destroy(window: u64) -> i32 = "DestroyWindow";
+    @target(os = "windows")
+    fn send(window: u64, message: u32, wparam: u64, lparam: i64) -> i64 = "SendMessageW";
+    @target(os = "windows")
+    fn alloc(flags: u32, len: u64) -> u64 = "GlobalAlloc";
+    @target(os = "windows")
+    fn lock(handle: u64) -> u64 = "GlobalLock";
+    @target(os = "windows")
+    fn unlock(handle: u64) -> i32 = "GlobalUnlock";
+    @target(os = "windows")
+    fn put_header(to: u64, from: DropHeader, len: u64) = "RtlMoveMemory";
+    @target(os = "windows")
+    fn put_text(to: u64, @ptr from: [u16], len: u64) = "RtlMoveMemory";
+}
+
+/// A hidden window that is never shown.
+fn window() -> u64 needs { TestSys } {
+    TestSys.create(0, std.sys.utf8_to_utf16_nul("STATIC"), 0, 0, 0, 0, 100, 100, 0, 0, 0, 0)
+}
+
+/// Drops `paths` on `to`, as the Explorer does.
+fn drop_on(to: u64, paths: Vec<str>, x: i32, y: i32) needs { TestSys } {
+    let units: Vec<u16> = []
+    for path in paths {
+        for u in std.sys.utf8_to_utf16_nul(path) {
+            units.push(u)
+        }
+    }
+    units.push(0u16)
+    let len = units.len() * 2
+    let handle = TestSys.alloc(0x42, 20 + len)
+    let at = TestSys.lock(handle)
+    TestSys.put_header(at, DropHeader { offset: 20, x, y, outside: 0, wide: 1 }, 20)
+    TestSys.put_text(at + 20, units.view_of(), len)
+    let _ = TestSys.unlock(handle)
+    let _ = TestSys.send(to, WM_DROPFILES, handle, 0)
+}
+
+test "files dropped on a window are taken once" {
+    if std.os.target() is .Windows {
+        provide { DropSys, TestSys } {
+            let w = window()
+            assert w != 0
+            assert accept(w) && accept(w)
+            assert take(w) is .None
+            drop_on(w, ["C:\\a b\\ñandú 漢.txt", "C:\\folder"], 12, 34)
+            if take(w) is .Some(d) {
+                assert d.paths == ["C:\\a b\\ñandú 漢.txt", "C:\\folder"]
+                assert d.x == 12 && d.y == 34
+            } else {
+                assert false
+            }
+            assert take(w) is .None
+            // Of two drops nobody took, the last one stays.
+            drop_on(w, ["C:\\one"], 0, 0)
+            drop_on(w, ["C:\\two"], 0, 0)
+            if take(w) is .Some(d) { assert d.paths == ["C:\\two"] } else { assert false }
+            assert take(w) is .None
+            // A window can go away with a drop on it.
+            drop_on(w, ["C:\\three"], 0, 0)
+            assert TestSys.destroy(w) != 0
+        }
+    }
+}
+
+test "a refused window takes nothing" {
+    if std.os.target() is .Windows {
+        provide { DropSys, TestSys } {
+            let w = window()
+            assert accept(w)
+            drop_on(w, ["C:\\one"], 0, 0)
+            refuse(w)
+            assert take(w) is .None
+            assert TestSys.destroy(w) != 0
+        }
+    }
+}
+
+test "without a window there is nothing" {
+    provide { DropSys } {
+        assert !accept(0)
+        assert take(0) is .None
+        refuse(0)
+    }
+}

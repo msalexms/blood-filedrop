@@ -1,0 +1,17 @@
+/// Files dropped on a window from the Windows Explorer.
+Package {
+    name: "filedrop"
+    version: "0.1.0"
+    src: "."
+    ffi: Ffi {
+        symbols: [
+            "SetWindowSubclass", "RemoveWindowSubclass", "DefSubclassProc",
+            "DragAcceptFiles", "DragQueryFileW", "DragQueryPoint", "DragFinish",
+            "SetPropW", "GetPropW", "RemovePropW",
+            "blood_filedrop_proc",
+            // For the tests, which make a window and drop on it.
+            "CreateWindowExW", "DestroyWindow", "SendMessageW", "GlobalAlloc", "GlobalLock", "GlobalUnlock", "RtlMoveMemory",
+        ]
+        windows: Link { libs: ["user32", "shell32", "comctl32"] }
+    }
+}
