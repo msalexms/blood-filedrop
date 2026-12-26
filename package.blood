@@ -1,7 +1,7 @@
 /// Files dropped on a window from the Windows Explorer.
 Package {
     name: "filedrop"
-    version: "0.1.0"
+    version: "0.1.1"
     src: "."
     ffi: Ffi {
         symbols: [
