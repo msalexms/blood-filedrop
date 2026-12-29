@@ -3,6 +3,7 @@
 # blood-filedrop
 
 [![CI](https://github.com/msalexms/blood-filedrop/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/msalexms/blood-filedrop/actions/workflows/test.yml) [![Release](https://img.shields.io/github/v/release/msalexms/blood-filedrop?color=d3202f)](https://github.com/msalexms/blood-filedrop/releases) ![Blood 0.0.23](https://img.shields.io/badge/Blood-0.0.23-d3202f) ![Platforms](https://img.shields.io/badge/platform-Windows-grey) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-grey)](LICENSE)
+[![BloodPkg](https://bloodpkg.org/badge/msalexms/blood-filedrop.svg)](https://bloodpkg.org/pkg/msalexms/blood-filedrop/)
 
 **Files dropped on a window from the Windows Explorer, for [Blood](https://github.com/anomalyco/blood) programs.**
 
