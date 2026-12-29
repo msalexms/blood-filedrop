@@ -17,7 +17,7 @@ For a window made by a toolkit that doesn't tell about them, such as Blood's own
 
 ## Install
 
-Requires Blood 0.0.26. With Blood 0.0.23, use [`v0.1.1`](https://github.com/msalexms/blood-filedrop/tree/v0.1.1); with Blood 0.0.19, [`v0.1.0`](https://github.com/msalexms/blood-filedrop/tree/v0.1.0). Blood is pre-alpha, so expect this library to change with it.
+Requires Blood 0.0.26. With Blood 0.0.23, use [`v0.1.1`](https://github.com/msalexms/blood-filedrop/tree/v0.1.1); with Blood 0.0.19, [`v0.1.0`](https://github.com/msalexms/blood-filedrop/tree/v0.1.0). Those two only work as a package of your workspace: Blood refuses them as a `.Git` dependency. Blood is pre-alpha, so expect this library to change with it.
 
 In your `package.blood`:
 
@@ -25,7 +25,7 @@ In your `package.blood`:
 deps: [
     Dep {
         name: "filedrop",
-        source: .Git { url: "https://github.com/msalexms/blood-filedrop", tag: "v0.1.2" },
+        source: .Git { url: "https://github.com/msalexms/blood-filedrop", tag: "v0.1.3" },
         allow_ffi: true,
         allow_callbacks: ["blood_filedrop_proc"],
     },

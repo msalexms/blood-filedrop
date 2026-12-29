@@ -58,21 +58,19 @@ const PROP: [u16; 10] = [66u16, 108u16, 111u16, 111u16, 100u16, 68u16, 114u16, 1
 /// Runs for each message of an accepted window. It only keeps the handle of the drop.
 @target(os: "windows")
 @c_fn("blood_filedrop_proc")
-pub fn blood_filedrop_proc(window: u64, message: u32, wparam: u64, lparam: i64, id: u64, data: u64) -> i64 {
-    provide { DropSys } {
-        if message == WM_DROPFILES {
-            forget(window)
-            if DropSys.set_prop(window, PROP[0..PROP.len()], wparam) == 0 {
-                DropSys.drag_finish(wparam)
-            }
-            return 0
+pub fn blood_filedrop_proc(window: u64, message: u32, wparam: u64, lparam: i64, id: u64, data: u64) -> i64 needs { DropSys } {
+    if message == WM_DROPFILES {
+        forget(window)
+        if DropSys.set_prop(window, PROP[0..PROP.len()], wparam) == 0 {
+            DropSys.drag_finish(wparam)
         }
-        if message == WM_NCDESTROY {
-            forget(window)
-            let _ = DropSys.remove_subclass(window, DropSys.proc(), SUBCLASS_ID)
-        }
-        DropSys.next_proc(window, message, wparam, lparam)
+        return 0
     }
+    if message == WM_NCDESTROY {
+        forget(window)
+        let _ = DropSys.remove_subclass(window, DropSys.proc(), SUBCLASS_ID)
+    }
+    DropSys.next_proc(window, message, wparam, lparam)
 }
 
 /// Lets go of a drop that nobody took.
